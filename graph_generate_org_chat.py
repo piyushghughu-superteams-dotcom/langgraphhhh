@@ -55,17 +55,9 @@ async def main():
         except Exception as e:
             print(f"(delete_graph() raised: {e}) — continuing")
 
-        # Optional: flush entire Redis DB (make sure it's safe)
-        # import redis.asyncio as aioredis
-        # r = aioredis.from_url("redis://localhost:6379")
-        # await r.flushdb()
-        # print(">>> Redis DB flushed")
-
-        # ---- BUILD INDICES ----
         await graphiti.build_indices_and_constraints()
         print(">>> Indices ready.")
 
-        # ---- ADD EPISODES ----
         now = datetime.now(timezone.utc)
         episodes = [
             ("alice_manages_thomas", "Alice is the manager of Thomas."),
@@ -83,8 +75,6 @@ async def main():
                 reference_time=now,
                 group_id=GROUP_ID
             )
-
-        # ---- ADD SUMMARY ----
         summary = (
             "Organization summary: Alice is the manager of Thomas. "
             "Thomas is the manager of Bob. Bob manages Mark. "
@@ -101,7 +91,6 @@ async def main():
             group_id=GROUP_ID
         )
 
-        # ---- EXTRACT EDGES ----
         llm_response = await graphiti.extract_edges(group_id=GROUP_ID)
         if llm_response and isinstance(llm_response[0], list):
             llm_response = [item for sublist in llm_response for item in sublist]
